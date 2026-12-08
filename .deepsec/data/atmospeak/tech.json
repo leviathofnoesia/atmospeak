@@ -1,0 +1,14 @@
+{
+  "tags": [
+    "bun",
+    "github-actions",
+    "node",
+    "react"
+  ],
+  "sentinels": [
+    "bun.lock",
+    "package.json"
+  ],
+  "detectedAt": "2026-07-30T01:43:04.217Z",
+  "rootPath": "C:\\Users\\billy\\Documents\\atmospeak"
+}
