@@ -2,7 +2,12 @@ import { useEffect, useRef, useState } from "react";
 import { getHistorySession, hasTauriRuntime, searchHistory } from "./api";
 import type { TranscriptSession } from "../types/dictation";
 
-export function useHistory(seed: TranscriptSession[], query: string, selectedId?: string | null) {
+export function useHistory(
+  seed: TranscriptSession[],
+  query: string,
+  selectedId?: string | null,
+  onSelectionMissing?: (sessionId: string) => void,
+) {
   const [sessions, setSessions] = useState(seed);
   const [hasMore, setHasMore] = useState(false);
   const [loading, setLoading] = useState(false);
@@ -12,6 +17,10 @@ export function useHistory(seed: TranscriptSession[], query: string, selectedId?
   const revision = useRef(0);
   const offset = useRef(0);
   const scope = useRef({ query, selectedId });
+  const missingSelection = useRef(onSelectionMissing);
+  useEffect(() => {
+    missingSelection.current = onSelectionMissing;
+  }, [onSelectionMissing]);
   const native = hasTauriRuntime();
   useEffect(() => {
     const request = ++revision.current;
@@ -40,7 +49,7 @@ export function useHistory(seed: TranscriptSession[], query: string, selectedId?
         if (selectedId && !query.trim() && !page.some((session) => session.id === selectedId)) {
           const selected = await getHistorySession(selectedId);
           if (selected) page = [selected, ...page];
-          else if (request === revision.current) setError("This recording is no longer in History.");
+          else if (request === revision.current) missingSelection.current?.(selectedId);
         }
         if (request !== revision.current) return;
         offset.current = loaded;

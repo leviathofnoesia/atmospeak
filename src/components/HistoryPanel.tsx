@@ -18,6 +18,7 @@ interface HistoryPanelProps {
   onPolish: (session: TranscriptSession) => Promise<void>;
   onUndoAiEdit: (session: TranscriptSession) => Promise<void>;
   onRedoAiEdit: (session: TranscriptSession) => Promise<void>;
+  onSelectionMissing?: (sessionId: string) => void;
 }
 
 function formatDuration(durationMs: number) {
@@ -44,12 +45,18 @@ export function HistoryPanel({
   onPolish,
   onUndoAiEdit,
   onRedoAiEdit,
+  onSelectionMissing,
 }: HistoryPanelProps) {
   const selectedEntry = useRef<HTMLButtonElement>(null);
   const focusedSelection = useRef<HistoryPanelProps["selection"]>(null);
   const [query, setQuery] = useState("");
   const [expandedId, setExpandedId] = useState<string | null>(null);
-  const { sessions: filtered, hasMore, loading, error, loadMore, retry } = useHistory(sessions, query, selection?.sessionId);
+  const { sessions: filtered, hasMore, loading, error, loadMore, retry } = useHistory(
+    sessions,
+    query,
+    selection?.sessionId,
+    onSelectionMissing,
+  );
 
   useEffect(() => {
     if (selection) { setQuery(""); setExpandedId(selection.sessionId); }
