@@ -576,6 +576,11 @@ function AppShell() {
     }
   }, [refreshSnapshotOnly]);
 
+  const onHistorySelectionMissing = useCallback((sessionId: string) => {
+    setHistorySelection((current) => (current?.sessionId === sessionId ? null : current));
+    setNotice({ tone: "warning", message: "That recording is no longer in History." });
+  }, []);
+
   const applyNativeDictation = useCallback(
     (payload: NativeDictationEvent) => {
       setRecording(payload.recording);
@@ -1320,6 +1325,7 @@ function AppShell() {
             selection={historySelection}
             sessions={snapshot.sessions}
             isProEdition={isProEdition}
+            onSelectionMissing={onHistorySelectionMissing}
             onCopy={async (session) => {
               const message = await copyText(sessionDisplayText(session));
               setNotice({ tone: "success", message });
@@ -1348,6 +1354,9 @@ function AppShell() {
             onDelete={async (session) => {
               const next = await deleteSession(session.id);
               setSnapshot(next);
+              setHistorySelection((current) =>
+                current?.sessionId === session.id ? null : current,
+              );
               setNotice({ tone: "success", message: "Transcript deleted." });
             }}
             onPolish={async (session) => {
